@@ -1,0 +1,1999 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<title>سیاره میانگین</title>
+
+<style>
+*{
+  box-sizing:border-box
+}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  font-family:Tahoma,Arial,sans-serif;
+  overflow:hidden
+}
+
+body{
+  color:#26324a;
+  background:linear-gradient(135deg,#55d6f2,#8c7cf7 48%,#ff91b2);
+  position:relative
+}
+
+body:before{
+  content:"✦  ✧  ★  ✦  ✧  ★";
+  position:fixed;
+  inset:8% 3% auto;
+  font-size:30px;
+  letter-spacing:28px;
+  color:#fff8;
+  pointer-events:none
+}
+
+.screen{
+  display:none;
+  width:100%;
+  height:100%;
+  padding:12px;
+  align-items:center;
+  justify-content:center;
+  overflow:auto
+}
+
+.screen.active{
+  display:flex;
+  animation:in .35s ease
+}
+
+@keyframes in{
+  from{
+    opacity:0;
+    transform:translateY(12px)
+  }
+  to{
+    opacity:1;
+    transform:none
+  }
+}
+
+.panel{
+  width:min(1100px,97vw);
+  max-height:96vh;
+  overflow:auto;
+  background:#fffffff2;
+  border:3px solid #ffffffaa;
+  border-radius:30px;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 18px 55px #313a8060
+}
+
+h1{
+  color:#554bd4;
+  font-size:clamp(2rem,6vw,4rem);
+  margin:5px
+}
+
+h2{
+  margin:5px;
+  font-size:clamp(1.3rem,3vw,2rem)
+}
+
+.logo{
+  font-size:60px;
+  width:100px;
+  height:100px;
+  margin:auto;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#fff;
+  box-shadow:0 10px 30px #5d55d744;
+  animation:f 2s infinite
+}
+
+@keyframes f{
+  50%{
+    transform:translateY(-8px)
+  }
+}
+
+input{
+  width:min(420px,90%);
+  padding:14px;
+  border:3px solid #dce2ff;
+  border-radius:18px;
+  text-align:center;
+  font-size:1rem
+}
+
+.levels{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:13px
+}
+
+.level{
+  border:0;
+  border-radius:18px;
+  padding:13px 20px;
+  font-weight:bold;
+  font-size:1rem;
+  cursor:pointer
+}
+
+.easy{
+  background:#9bf3c7
+}
+
+.medium{
+  background:#ffe18b
+}
+
+.hard{
+  background:#ff9db8
+}
+
+.selected{
+  outline:4px solid #554bd4;
+  transform:translateY(-3px)
+}
+
+.btn{
+  border:0;
+  border-radius:20px;
+  padding:13px 25px;
+  background:linear-gradient(135deg,#6259ed,#8b5cf6);
+  color:#fff;
+  font-weight:bold;
+  font-size:1rem;
+  cursor:pointer;
+  box-shadow:0 6px 0 #4e47bc;
+  margin:5px
+}
+
+.btn:active{
+  transform:translateY(4px);
+  box-shadow:0 2px 0 #4e47bc
+}
+
+.hud{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:8px
+}
+
+.badge{
+  background:#fff;
+  border-radius:15px;
+  padding:8px 12px;
+  font-weight:bold;
+  box-shadow:0 5px 14px #5362a522
+}
+
+.timer{
+  color:#d63c58
+}
+
+.warn{
+  animation:p .6s infinite
+}
+
+@keyframes p{
+  50%{
+    background:#ffe0e7;
+    transform:scale(1.05)
+  }
+}
+
+.progress{
+  height:9px;
+  background:#e8eaf5;
+  border-radius:20px;
+  max-width:650px;
+  margin:0 auto 10px;
+  overflow:hidden
+}
+
+.progress i{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,#38d39f,#6259ed,#ff5c8a);
+  transition:width .3s linear
+}
+
+.helper{
+  background:#eef7ff;
+  border:2px solid #d6e5ff;
+  border-radius:16px;
+  padding:8px;
+  margin:8px auto;
+  max-width:720px
+}
+
+.board{
+  display:grid;
+  grid-template-columns:repeat(var(--cols),minmax(110px,1fr));
+  gap:10px;
+  max-width:1000px;
+  margin:auto
+}
+
+.column{
+  background:linear-gradient(#f8fcff,#e9f1ff);
+  border:3px solid #b7c7ff;
+  border-radius:22px;
+  padding:10px;
+  min-height:170px;
+  transition:.2s;
+  cursor:pointer;
+  user-select:none;
+  -webkit-user-select:none
+}
+
+.column.over{
+  border-color:#6259ed;
+  transform:translateY(-4px)
+}
+
+.column.correct{
+  border-color:#28b985;
+  background:#e9fff6
+}
+
+.wrong{
+  animation:shake .3s
+}
+
+@keyframes shake{
+  25%{
+    transform:translateX(-6px)
+  }
+  50%{
+    transform:translateX(6px)
+  }
+  75%{
+    transform:translateX(-4px)
+  }
+}
+
+.coltitle{
+  font-weight:bold;
+  color:#5a64d5;
+  margin-bottom:8px
+}
+
+.nums{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px
+}
+
+.num{
+  background:#fff;
+  border-radius:13px;
+  padding:9px 10px;
+  font-size:1.15rem;
+  font-weight:bold;
+  box-shadow:0 4px 10px #5968a522
+}
+
+.answers{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:14px auto 4px;
+  padding:9px;
+  background:#fff7df;
+  border:2px dashed #efc04d;
+  border-radius:22px
+}
+
+.answer{
+  min-width:70px;
+  min-height:70px;
+  border:0;
+  border-radius:18px;
+  background:linear-gradient(145deg,#fff,#e5e2ff);
+  color:#403a91;
+  font-size:1.3rem;
+  font-weight:bold;
+  box-shadow:0 7px 0 #c6c1ef;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  display:grid;
+  place-items:center
+}
+
+.answer.selected{
+  outline:4px solid #ff9d42;
+  transform:translateY(-4px)
+}
+
+.answer.used{
+  opacity:.35;
+  pointer-events:none
+}
+
+.hint{
+  min-height:25px;
+  font-weight:bold;
+  color:#5d687d
+}
+
+#stars{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:20;
+  overflow:hidden
+}
+
+.star{
+  position:absolute;
+  animation:fall 1.4s ease-out forwards
+}
+
+@keyframes fall{
+  0%{
+    transform:translateY(-30px) rotate(0);
+    opacity:0
+  }
+  15%{
+    opacity:1
+  }
+  100%{
+    transform:translateY(105vh) rotate(540deg);
+    opacity:0
+  }
+}
+
+.toast{
+  position:fixed;
+  z-index:50;
+  top:14%;
+  left:50%;
+  transform:translate(-50%,-15px);
+  opacity:0;
+  background:#fff;
+  border-radius:20px;
+  padding:13px 20px;
+  box-shadow:0 12px 35px #2224;
+  font-weight:bold;
+  text-align:center;
+  transition:.25s;
+  max-width:90%
+}
+
+.toast.show{
+  opacity:1;
+  transform:translate(-50%,0)
+}
+
+.good{
+  border:3px solid #38d39f
+}
+
+.bad{
+  border:3px solid #ff8080
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#293050cc;
+  z-index:40;
+  align-items:center;
+  justify-content:center;
+  padding:15px
+}
+
+.modal.show{
+  display:flex
+}
+
+.modalcard{
+  background:#fff;
+  border-radius:28px;
+  padding:22px;
+  text-align:center;
+  width:min(560px,94vw);
+  box-shadow:0 25px 70px #1118
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px
+}
+
+.stat{
+  background:#f2f4ff;
+  border-radius:14px;
+  padding:10px
+}
+
+.rank{
+  font-size:1.4rem;
+  color:#554bd4;
+  font-weight:bold;
+  margin:10px
+}
+
+@media(max-width:650px){
+
+  .panel{
+    padding:13px;
+    border-radius:24px
+  }
+
+  .board{
+    gap:5px;
+    grid-template-columns:repeat(var(--cols),minmax(72px,1fr))
+  }
+
+  .column{
+    padding:6px;
+    min-height:145px;
+    border-radius:17px
+  }
+
+  .num{
+    font-size:.9rem;
+    padding:7px 6px
+  }
+
+  .answer{
+    min-width:58px;
+    min-height:58px;
+    font-size:1.1rem
+  }
+
+  .badge{
+    font-size:.8rem;
+    padding:7px 9px
+  }
+
+  .logo{
+    width:75px;
+    height:75px;
+    font-size:42px
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="stars"></div>
+<div id="toast" class="toast"></div>
+
+<!-- =========================
+     صفحه شروع
+========================= -->
+
+<section id="screen1" class="screen active">
+
+<div class="panel">
+
+<div class="logo">🤖</div>
+
+<h1>🚀 سیاره میانگین</h1>
+
+<p>
+<b>ماموریت:</b>
+با پیدا کردن میانگین، تعادل سیاره را حفظ کن!
+</p>
+
+<p>
+🤖 میانگین‌یار:
+سلام قهرمان! آماده‌ای؟
+</p>
+
+<input
+id="name"
+maxlength="24"
+placeholder="نام دانش‌آموز"
+>
+
+<div class="levels">
+
+<button
+class="level easy selected"
+data-l="easy">
+🟢 آسان
+</button>
+
+<button
+class="level medium"
+data-l="medium">
+🟡 متوسط
+</button>
+
+<button
+class="level hard"
+data-l="hard">
+🔴 سخت
+</button>
+
+</div>
+
+<button
+class="btn"
+id="start">
+🚀 شروع مأموریت
+</button>
+
+<p>
+طراح:
+<b>مریم سپهری کیا</b>
+</p>
+
+</div>
+</section>
+
+
+<!-- =========================
+     مرحله اول
+========================= -->
+
+<section id="screen2" class="screen">
+
+<div class="panel">
+
+<h2>
+🌟 مرحله ۱: موتورهای تعادل
+</h2>
+
+<div class="hud">
+
+<span class="badge">
+⭐ امتیاز:
+<b id="s2">۰</b>
+</span>
+
+<span class="badge">
+🔥 Combo:
+<b id="c2">۰</b>
+</span>
+
+<span class="badge">
+❤️ فرصت:
+<b id="l2">۳</b>
+</span>
+
+<span
+class="badge timer"
+id="t2">
+⌛
+<i>۴۵</i>
+</span>
+
+</div>
+
+<div class="progress">
+<i id="p2"></i>
+</div>
+
+<div class="helper">
+پاسخ درست را
+<b>بکش و روی ستون مربوطه رها کن</b>
+؛ در موبایل پاسخ را لمس و سپس ستون را لمس کن.
+</div>
+
+<div
+id="b2"
+class="board"
+style="--cols:2">
+</div>
+
+<div
+id="a2"
+class="answers">
+</div>
+
+<div
+id="h2"
+class="hint">
+🤖 عددهای هر ستون را جمع کن و بر تعدادشان تقسیم کن.
+</div>
+
+</div>
+</section>
+
+
+<!-- =========================
+     مرحله دوم
+========================= -->
+
+<section id="screen3" class="screen">
+
+<div class="panel">
+
+<h2>
+🪐 مرحله ۲: مسیرهای میانگین
+</h2>
+
+<div class="hud">
+
+<span class="badge">
+⭐ امتیاز:
+<b id="s3">۰</b>
+</span>
+
+<span class="badge">
+🔥 Combo:
+<b id="c3">۰</b>
+</span>
+
+<span class="badge">
+❤️ فرصت:
+<b id="l3">۳</b>
+</span>
+
+<span
+class="badge timer"
+id="t3">
+⌛
+<i>۳۵</i>
+</span>
+
+</div>
+
+<div class="progress">
+<i id="p3"></i>
+</div>
+
+<div class="helper">
+۳ ستون سه‌عددی؛ میانگین درست را به ستون مربوطه وصل کن.
+یک پاسخ اضافه است!
+</div>
+
+<div
+id="b3"
+class="board"
+style="--cols:3">
+</div>
+
+<div
+id="a3"
+class="answers">
+</div>
+
+<div
+id="h3"
+class="hint">
+🤖 با دقت حساب کن؛ یکی از کارت‌ها اضافی است.
+</div>
+
+</div>
+</section>
+
+
+<!-- =========================
+     مرحله سوم
+========================= -->
+
+<section id="screen4" class="screen">
+
+<div class="panel">
+
+<h2>
+🌍 مرحله نهایی: نجات سیاره
+</h2>
+
+<div class="hud">
+
+<span class="badge">
+⭐ امتیاز:
+<b id="s4">۰</b>
+</span>
+
+<span class="badge">
+🔥 Combo:
+<b id="c4">۰</b>
+</span>
+
+<span class="badge">
+❤️ فرصت:
+<b id="l4">۳</b>
+</span>
+
+<span
+class="badge timer"
+id="t4">
+⌛
+<i>۲۵</i>
+</span>
+
+</div>
+
+<div class="progress">
+<i id="p4"></i>
+</div>
+
+<div class="helper">
+۴ ستون عددی؛ میانگین هر ستون را پیدا کن.
+۵ پاسخ داری و یکی اضافه است!
+</div>
+
+<div
+id="b4"
+class="board"
+style="--cols:4">
+</div>
+
+<div
+id="a4"
+class="answers">
+</div>
+
+<div
+id="h4"
+class="hint">
+🤖 آرام و دقیق؛ تو از پسش برمی‌آیی! 🌟
+</div>
+
+</div>
+</section>
+
+
+<!-- =========================
+     پنجره پایان بازی
+========================= -->
+
+<div
+id="modal"
+class="modal">
+
+<div class="modalcard">
+
+<div style="font-size:50px">
+🎉🌟🚀
+</div>
+
+<h2>
+ماموریت با موفقیت انجام شد!
+</h2>
+
+<p id="msg"></p>
+
+<div
+class="rank"
+id="rank">
+</div>
+
+<div class="stats">
+
+<div class="stat">
+⭐ امتیاز
+<br>
+<b id="fs"></b>
+</div>
+
+<div class="stat">
+✅ درست
+<br>
+<b id="fc"></b>
+</div>
+
+<div class="stat">
+❌ غلط
+<br>
+<b id="fw"></b>
+</div>
+
+<div class="stat">
+🔥 بهترین Combo
+<br>
+<b id="fb"></b>
+</div>
+
+</div>
+
+<button
+class="btn"
+id="again">
+🔄 بازی دوباره
+</button>
+
+<button
+class="btn"
+id="home">
+🏠 صفحه اصلی
+</button>
+
+</div>
+</div>
+
+
+<script>
+
+"use strict";
+
+/* =========================
+   ابزارهای اصلی
+========================= */
+
+const $ = id => document.getElementById(id);
+
+const fa = n =>
+String(n).replace(
+  /\d/g,
+  d => "۰۱۲۳۴۵۶۷۸۹"[d]
+);
+
+const rnd = (a,b) =>
+Math.floor(
+  Math.random()*(b-a+1)
+)+a;
+
+
+/* =========================
+   تنظیمات مراحل
+========================= */
+
+const cfg = {
+
+easy:{
+  time:[45,38,32],
+  range:[2,10]
+},
+
+medium:{
+  time:[35,30,25],
+  range:[4,16]
+},
+
+hard:{
+  time:[25,22,20],
+  range:[6,24]
+}
+
+};
+
+
+/* =========================
+   وضعیت بازی
+========================= */
+
+let st = {
+
+level:"easy",
+
+name:"",
+
+score:0,
+
+lives:3,
+
+combo:0,
+
+best:0,
+
+correct:0,
+
+wrong:0,
+
+time:0,
+
+max:0,
+
+stage:0,
+
+done:false,
+
+selected:null,
+
+timer:null
+
+};
+
+
+/* =========================
+   صدا
+========================= */
+
+let audio = null;
+
+
+function audioOn(){
+
+try{
+
+audio ??=
+new(
+window.AudioContext ||
+window.webkitAudioContext
+)();
+
+audio.resume();
+
+}catch(e){}
+
+}
+
+
+function beep(
+f,
+d=.2,
+type="sine",
+delay=0
+){
+
+try{
+
+audioOn();
+
+let o =
+audio.createOscillator();
+
+let g =
+audio.createGain();
+
+let t =
+audio.currentTime+delay;
+
+o.type=type;
+
+o.frequency.value=f;
+
+o.connect(g);
+
+g.connect(audio.destination);
+
+g.gain.setValueAtTime(
+.08,
+t
+);
+
+g.gain.exponentialRampToValueAtTime(
+.0001,
+t+d
+);
+
+o.start(t);
+
+o.stop(t+d);
+
+}catch(e){}
+
+}
+
+
+function goodSound(){
+
+beep(523,.15);
+
+beep(
+659,
+.15,
+"sine",
+.12
+);
+
+beep(
+784,
+.25,
+"sine",
+.24
+);
+
+}
+
+
+function badSound(){
+
+beep(
+180,
+.2,
+"triangle"
+);
+
+beep(
+130,
+.25,
+"triangle",
+.12
+);
+
+}
+
+
+/* =========================
+   پیام
+========================= */
+
+function toast(
+x,
+good=true
+){
+
+let t=$("toast");
+
+t.textContent=x;
+
+t.className =
+"toast show "+
+(
+good
+?"good"
+:"bad"
+);
+
+clearTimeout(toast.x);
+
+toast.x =
+setTimeout(
+()=>t.className="toast",
+1600
+);
+
+}
+
+
+/* =========================
+   ستاره‌ها
+========================= */
+
+function stars(big=false){
+
+for(
+let i=0;
+i<(big?40:22);
+i++
+){
+
+let s =
+document.createElement("span");
+
+s.className="star";
+
+s.textContent =
+["⭐","✨","🌟","💫"]
+[
+rnd(0,3)
+];
+
+s.style.left =
+rnd(1,99)+"vw";
+
+s.style.top =
+rnd(-15,5)+"vh";
+
+s.style.fontSize =
+rnd(
+18,
+big?38:28
+)+"px";
+
+s.style.animationDelay =
+Math.random()*.4+"s";
+
+$("stars").appendChild(s);
+
+setTimeout(
+()=>s.remove(),
+1900
+);
+
+}
+
+}
+
+
+/* =========================
+   انتخاب سطح
+========================= */
+
+document
+.querySelectorAll(".level")
+.forEach(x => {
+
+x.onclick = () => {
+
+document
+.querySelectorAll(".level")
+.forEach(y =>
+y.classList.remove("selected")
+);
+
+x.classList.add("selected");
+
+st.level =
+x.dataset.l;
+
+};
+
+});
+
+
+/* =========================
+   شروع بازی
+========================= */
+
+$("start").onclick = () => {
+
+audioOn();
+
+st.name =
+$("name")
+.value
+.trim();
+
+if(!st.name){
+
+toast(
+"لطفاً نام دانش‌آموز را وارد کن.",
+false
+);
+
+return;
+}
+
+st.score=0;
+st.correct=0;
+st.wrong=0;
+st.best=0;
+st.combo=0;
+st.lives=3;
+
+go(2);
+
+};
+
+
+/* =========================
+   رفتن به صفحه
+========================= */
+
+function go(n){
+
+clearInterval(st.timer);
+
+document
+.querySelectorAll(".screen")
+.forEach(x =>
+x.classList.remove("active")
+);
+
+$("screen"+n)
+.classList.add("active");
+
+st.stage=n-1;
+
+build(n);
+
+}
+
+
+/* =========================
+   ساخت اعداد
+========================= */
+
+function make(
+count,
+min,
+max
+){
+
+let a;
+
+do{
+
+a =
+Array.from(
+{
+length:count
+},
+() =>
+rnd(min,max)
+);
+
+}
+while(
+a.reduce(
+(x,y)=>x+y,
+0
+)%count
+);
+
+return {
+
+nums:a,
+
+avg:
+a.reduce(
+(x,y)=>x+y,
+0
+)/count
+
+};
+
+}
+
+
+/* =========================
+   ساخت مرحله
+========================= */
+
+function build(n){
+
+clearInterval(st.timer);
+
+st.done=false;
+
+st.selected=null;
+
+st.lives=3;
+
+st.combo=0;
+
+
+/*
+   زمان هر مرحله
+*/
+
+st.max =
+cfg[st.level]
+.time[n-2];
+
+st.time =
+st.max;
+
+hud(n);
+
+
+/*
+   تعداد ستون‌ها
+*/
+
+let cols =
+n-1;
+
+
+/*
+   تعداد اعداد هر ستون
+*/
+
+let count =
+n==2
+?2
+:n==3
+?3
+:4;
+
+
+let range =
+cfg[st.level].range;
+
+let board =
+$("b"+n);
+
+let ans =
+$("a"+n);
+
+board.innerHTML="";
+
+ans.innerHTML="";
+
+let data=[];
+
+
+/*
+   ساخت ستون‌ها
+*/
+
+for(
+let i=0;
+i<cols;
+i++
+){
+
+let c =
+make(
+count,
+range[0],
+range[1]
+);
+
+data.push(c);
+
+let d =
+document.createElement("div");
+
+d.className="column";
+
+d.dataset.avg=c.avg;
+
+d.innerHTML =
+
+'<div class="coltitle">'+
+'🪐 ستون '+
+fa(i+1)+
+'</div>'+
+
+'<div class="nums">'+
+
+c.nums
+.map(
+v =>
+'<span class="num">'+
+fa(v)+
+'</span>'
+)
+.join("")+
+
+'</div>'+
+
+'<div style="margin-top:8px;font-size:.8rem">'+
+'پاسخ را اینجا رها کن'+
+'</div>';
+
+board.appendChild(d);
+
+drop(d,n);
+
+}
+
+
+/*
+   ساخت پاسخ‌ها
+*/
+
+let vals =
+data.map(
+x=>x.avg
+);
+
+let extra;
+
+do{
+
+extra =
+rnd(
+range[0],
+range[1]+4
+);
+
+}
+while(
+vals.includes(extra)
+);
+
+vals.push(extra);
+
+
+/*
+   جابه‌جایی تصادفی پاسخ‌ها
+*/
+
+vals.sort(
+()=>Math.random()-.5
+);
+
+
+/*
+   ساخت کارت‌های پاسخ
+*/
+
+vals.forEach(
+(v,i)=>{
+
+let a =
+document.createElement("div");
+
+a.className="answer";
+
+a.textContent =
+fa(v);
+
+a.dataset.v=v;
+
+a.draggable=true;
+
+a.dataset.id =
+"x"+n+i;
+
+drag(a,n);
+
+ans.appendChild(a);
+
+});
+
+
+/*
+   =========================================
+   اصلاح مهم:
+   تایمر بعد از ساخته شدن مرحله فعال می‌شود
+   =========================================
+*/
+
+tick(n);
+
+}
+
+
+/* =========================
+   بروزرسانی اطلاعات
+========================= */
+
+function hud(n){
+
+$("s"+n)
+.textContent =
+fa(st.score);
+
+$("c"+n)
+.textContent =
+fa(st.combo);
+
+$("l"+n)
+.textContent =
+fa(st.lives);
+
+$("t"+n)
+.querySelector("i")
+.textContent =
+fa(st.time);
+
+$("p"+n)
+.style.width =
+(
+st.time/st.max*100
+)+"%";
+
+}
+
+
+/* =========================
+   تایمر
+========================= */
+
+function tick(n){
+
+clearInterval(st.timer);
+
+hud(n);
+
+st.timer =
+setInterval(
+()=>{
+
+if(st.done)
+return;
+
+st.time--;
+
+hud(n);
+
+$("t"+n)
+.classList.toggle(
+"warn",
+st.time<=5
+);
+
+if(st.time<=0){
+
+clearInterval(st.timer);
+
+st.done=true;
+
+toast(
+"⌛ زمان تمام شد! دوباره تلاش کن.",
+false
+);
+
+setTimeout(
+end,
+900
+);
+
+}
+
+},
+1000
+);
+
+}
+
+
+/* =========================
+   کشیدن کارت با موس
+========================= */
+
+function drag(a,n){
+
+a.ondragstart =
+e => {
+
+e.dataTransfer.setData(
+"id",
+a.dataset.id
+);
+
+a.classList.add("selected");
+
+};
+
+a.ondragend =
+() => {
+
+a.classList.remove("selected");
+
+};
+
+
+/*
+   ====================================
+   اصلاح مهم موبایل
+   ====================================
+
+   در نسخه قبلی این قسمت اشتباه بود:
+
+   onpointerup:
+   st.selected=null
+
+   بنابراین وقتی دانش‌آموز کارت را لمس
+   می‌کرد، انتخاب کارت بلافاصله پاک می‌شد.
+
+   حالا انتخاب کارت باقی می‌ماند تا دانش‌آموز
+   ستون مقصد را لمس کند.
+*/
+
+a.onpointerdown =
+e => {
+
+if(
+a.classList.contains("used")
+)
+return;
+
+
+/*
+   فقط برای لمس صفحه
+*/
+
+if(
+e.pointerType==="touch" ||
+e.pointerType==="pen"
+){
+
+if(
+st.selected &&
+st.selected!==a
+){
+
+st.selected
+.classList.remove("selected");
+
+}
+
+st.selected=a;
+
+a.classList.add("selected");
+
+toast(
+"کارت انتخاب شد؛ حالا ستون مقصد را لمس کن.",
+true
+);
+
+}
+
+};
+
+
+/*
+   هنگام لغو لمس
+*/
+
+a.onpointercancel =
+() => {
+
+if(
+st.selected===a
+){
+
+st.selected=null;
+
+a.classList.remove("selected");
+
+}
+
+};
+
+}
+
+
+/* =========================
+   ستون مقصد
+========================= */
+
+function drop(c,n){
+
+/*
+   مخصوص Drag & Drop با موس
+*/
+
+c.ondragover =
+e => {
+
+e.preventDefault();
+
+c.classList.add("over");
+
+};
+
+
+c.ondragleave =
+() => {
+
+c.classList.remove("over");
+
+};
+
+
+c.ondrop =
+e => {
+
+e.preventDefault();
+
+c.classList.remove("over");
+
+let id =
+e.dataTransfer
+.getData("id");
+
+let a =
+[
+...$("a"+n).children
+]
+.find(
+x =>
+x.dataset.id===id
+);
+
+if(a)
+check(a,c,n);
+
+};
+
+
+/*
+   مخصوص موبایل
+*/
+
+c.onclick =
+() => {
+
+if(
+st.selected
+){
+
+let a =
+st.selected;
+
+st.selected=null;
+
+a.classList.remove("selected");
+
+check(
+a,
+c,
+n
+);
+
+}
+
+};
+
+}
+
+
+/* =========================
+   بررسی پاسخ
+========================= */
+
+function check(
+a,
+c,
+n
+){
+
+if(
+st.done ||
+a.classList.contains("used")
+)
+return;
+
+
+let v =
++a.dataset.v;
+
+let correct =
++c.dataset.avg;
+
+
+/*
+   پاسخ درست
+*/
+
+if(
+v===correct
+){
+
+a.classList.add("used");
+
+c.classList.add("correct");
+
+st.correct++;
+
+st.combo++;
+
+st.best =
+Math.max(
+st.best,
+st.combo
+);
+
+st.score +=
+100+
+(
+st.time>st.max*.6
+?25
+:0
+)+
+(
+st.combo>1
+?50
+:0
+);
+
+goodSound();
+
+stars(false);
+
+toast(
+[
+"آفرین! دقیق حساب کردی! 🌟",
+"عالی بود! تعادل برقرار شد! 🚀",
+"فوق‌العاده! ادامه بده! ⭐"
+]
+[
+rnd(0,2)
+]
+);
+
+hud(n);
+
+
+/*
+   اگر همه ستون‌ها درست شدند
+*/
+
+if(
+[
+...$("b"+n).children
+]
+.every(
+x =>
+x.classList.contains("correct")
+)
+){
+
+st.done=true;
+
+clearInterval(st.timer);
+
+st.score +=
+50+
+st.combo*10;
+
+stars(true);
+
+
+/*
+   رفتن خودکار به مرحله بعد
+*/
+
+setTimeout(
+() => {
+
+if(n<4){
+
+go(n+1);
+
+}else{
+
+end();
+
+}
+
+},
+1000
+);
+
+}
+
+}
+
+
+/*
+   پاسخ اشتباه
+*/
+
+else{
+
+st.wrong++;
+
+st.combo=0;
+
+st.lives--;
+
+c.classList.remove("wrong");
+
+void c.offsetWidth;
+
+c.classList.add("wrong");
+
+badSound();
+
+toast(
+"اوه! عددها را جمع کن و بر تعدادشان تقسیم کن. 💡",
+false
+);
+
+hud(n);
+
+
+/*
+   تمام شدن فرصت‌ها
+*/
+
+if(
+st.lives<=0
+){
+
+st.done=true;
+
+clearInterval(st.timer);
+
+setTimeout(
+end,
+800
+);
+
+}
+
+}
+
+}
+
+
+/* =========================
+   پایان بازی
+========================= */
+
+function end(){
+
+clearInterval(st.timer);
+
+let r =
+st.score>=1100
+?"🌟 استاد میانگین"
+:st.score>=750
+?"🚀 قهرمان سیاره"
+:st.score>=450
+?"⭐ کاشف میانگین"
+:"🌱 میانگین‌آموز";
+
+
+$("rank")
+.textContent=r;
+
+
+$("msg")
+.textContent =
+st.score>=750
+
+?st.name+
+"، تو تعادل سیاره را نجات دادی! 🌟"
+
+:st.name+
+"، عالی تلاش کردی؛ هر اشتباه یک قدم برای یادگیری است.";
+
+
+$("fs")
+.textContent =
+fa(st.score);
+
+$("fc")
+.textContent =
+fa(st.correct);
+
+$("fw")
+.textContent =
+fa(st.wrong);
+
+$("fb")
+.textContent =
+fa(st.best);
+
+
+$("modal")
+.classList.add("show");
+
+stars(true);
+
+}
+
+
+/* =========================
+   بازی دوباره
+========================= */
+
+$("again").onclick =
+() => {
+
+$("modal")
+.classList.remove("show");
+
+st.score=0;
+
+st.correct=0;
+
+st.wrong=0;
+
+st.best=0;
+
+st.combo=0;
+
+st.lives=3;
+
+go(2);
+
+};
+
+
+/* =========================
+   صفحه اصلی
+========================= */
+
+$("home").onclick =
+() => {
+
+$("modal")
+.classList.remove("show");
+
+clearInterval(st.timer);
+
+document
+.querySelectorAll(".screen")
+.forEach(
+x =>
+x.classList.remove("active")
+);
+
+$("screen1")
+.classList.add("active");
+
+};
+
+</script>
+
+</body>
+</html>
